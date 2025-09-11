@@ -167,59 +167,66 @@ Frontend File Structure:
 |
 |     |-- /components
 |          |-- /common
-|               |-- Button.jsx
-|               |-- Modal.jsx
-|               |-- InputField.jsx
+|               |-- Button.tsx
+|               |-- Modal.tsx
+|               |-- InputField.tsx
 |          |-- /admin
-|               |-- AdminDashboard.jsx
-|               |-- UserManagement.jsx
-|               |-- ObjectiveManagement.jsx
+|               |-- AdminDashboard.tsx
+|               |-- UserManagement.tsx
+|               |-- ObjectiveManagement.tsx
 |          |-- /manager
-|               |-- ManagerDashboard.jsx
-|               |-- TeamObjective.jsx
-|               |-- ApprovalPage.jsx
+|               |-- ManagerDashboard.tsx
+|               |-- TeamObjective.tsx
+|               |-- ApprovalPage.tsx
 |          |-- /employee
-|               |-- EmployeeDashboard.jsx
-|               |-- ProgressUpdate.jsx
+|               |-- EmployeeDashboard.tsx
+|               |-- ProgressUpdate.tsx
 |
 |     |-- /contexts
-|          |-- AuthContext.jsx
-|          |-- NotificationContext.jsx
-|
-|     |-- /hooks
-|          |-- useAuth.js
-|          |-- useFetch.js
-|          |-- useNotification.js
+|          |-- AuthContext.tsx       // Include any auth-related reusable logic here
+|          |-- NotificationContext.tsx  // Include notification-related reusable logic here
 |
 |     |-- /pages
-|          |-- LoginPage.jsx
-|          |-- AdminPage.jsx
-|          |-- ManagerPage.jsx
-|          |-- EmployeePage.jsx
+|          |-- LoginPage.tsx
+|          |-- AdminPage.tsx
+|          |-- ManagerPage.tsx
+|          |-- EmployeePage.tsx
 |
 |     |-- /routes
-|          |-- AppRoutes.jsx
-|          |-- PrivateRoute.jsx
+|          |-- AppRoutes.tsx
+|          |-- PrivateRoute.tsx
 |
 |     |-- /services
-|          |-- authService.js
-|          |-- userService.js
-|          |-- objectiveService.js
-|          |-- progressService.js
-|          |-- notificationService.js
+|          |-- authService.ts
+|          |-- userService.ts
+|          |-- objectiveService.ts
+|          |-- progressService.ts
+|          |-- notificationService.ts
+|
+|     |-- /types
+|          |-- index.d.ts
+|          |-- user.ts
+|          |-- objective.ts
+|          |-- keyResult.ts
+|          |-- notification.ts
+|          |-- progressUpdate.ts
 |
 |     |-- /utils
-|          |-- validators.js
-|          |-- formatters.js
-|          |-- constants.js
+|          |-- validators.ts
+|          |-- formatters.ts
+|          |-- constants.ts
+|          |-- apiClient.ts          // You can also include generic data-fetching helper functions here
 |
-|     |-- App.jsx
-|     |-- index.jsx
-|     |-- main.jsx
-|     |-- setupTests.js
+|     |-- App.tsx
+|     |-- index.tsx
+|     |-- main.tsx
+|     |-- setupTests.ts
 |
 |-- package.json
-|-- .gitignore
+|-- tsconfig.json
+|-- .eslintrc.json
+|-- .prettierrc
 |-- README.md
+
 
 
