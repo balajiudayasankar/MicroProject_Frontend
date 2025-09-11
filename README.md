@@ -131,16 +131,9 @@ Backend File Structure:
 |     |-- ProgressUpdateRepository.cs
 |     |-- NotificationRepository.cs
 |
-|-- /Helpers
+|-- /Utils
 |     |-- JwtHelper.cs
 |     |-- EmailHelper.cs
-|     |-- NotificationHelper.cs
-|
-|-- /Configurations
-|     |-- RoleConfiguration.cs
-|     |-- JwtConfiguration.cs
-|
-|-- /Middleware
 |     |-- ErrorHandlingMiddleware.cs
 |     |-- AuthenticationMiddleware.cs
 |
@@ -152,6 +145,11 @@ Backend File Structure:
 |
 |-- OKRManagementSystem.csproj
 |-- Program.cs
+|-- appsettings.json
+|-- appsettings.Development.json
+|-- README.md
+|-- .gitignore
+
 
 
 Frontend File Structure:
