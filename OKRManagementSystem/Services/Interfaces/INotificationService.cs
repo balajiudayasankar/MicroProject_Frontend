@@ -11,5 +11,7 @@ namespace OKRManagementSystem.Services.Interfaces
         Task NotifyProgressUpdateSubmissionAsync(int progressUpdateId, int managerId);
         Task NotifyProgressUpdateApprovalAsync(int progressUpdateId, int employeeId, bool isApproved);
         Task NotifyOverdueTasksAsync();
+        Task NotifyObjectiveCompletionSubmittedAsync(int objectiveId, int managerId);
+
     }
 }

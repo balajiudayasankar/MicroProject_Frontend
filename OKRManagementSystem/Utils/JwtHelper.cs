@@ -28,7 +28,7 @@ namespace OKRManagementSystem.Utils
                     new Claim("userId", user.UserId.ToString()), // Additional claim for clarity
                     new Claim("role", user.Role) // Additional role claim
                 }),
-                Expires = DateTime.UtcNow.AddMinutes(expireMinutes),
+                Expires = DateTime.UtcNow.AddHours(expireMinutes),
                 Issuer = issuer,
                 Audience = audience,
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)

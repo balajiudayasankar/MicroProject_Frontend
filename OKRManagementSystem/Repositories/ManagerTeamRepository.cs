@@ -1,3 +1,4 @@
+// Repositories/ManagerTeamRepository.cs
 using Microsoft.EntityFrameworkCore;
 using OKRManagementSystem.Data;
 using OKRManagementSystem.Models;
@@ -14,67 +15,136 @@ namespace OKRManagementSystem.Repositories
             _context = context;
         }
 
-        public async Task<IEnumerable<User>> GetTeamMembersAsync(int managerId)
+        public async Task<IEnumerable<ManagerTeam>> GetAllActiveTeamAssignmentsAsync()
         {
             return await _context.ManagerTeams
-                .Where(mt => mt.ManagerId == managerId && mt.IsActive)
+                .Include(mt => mt.Manager)
+                    .ThenInclude(m => m.Department)
+                .Include(mt => mt.Manager)
+                    .ThenInclude(m => m.Designation)
                 .Include(mt => mt.Employee)
-                .Select(mt => mt.Employee)
-                .ToListAsync();
-        }
-
-        public async Task<IEnumerable<User>> GetAvailableEmployeesAsync()
-        {
-            var assignedEmployeeIds = await _context.ManagerTeams
+                    .ThenInclude(e => e.Department)
+                .Include(mt => mt.Employee)
+                    .ThenInclude(e => e.Designation)
+                .Include(mt => mt.AssignedByAdmin)
                 .Where(mt => mt.IsActive)
-                .Select(mt => mt.EmployeeId)
-                .ToListAsync();
-
-            return await _context.Users
-                .Where(u => u.Role == Role.Employee && u.IsActive && !assignedEmployeeIds.Contains(u.UserId))
+                .OrderBy(mt => mt.Manager.FullName)
+                .ThenBy(mt => mt.Employee.FullName)
                 .ToListAsync();
         }
 
-        public async Task<ManagerTeam> AddEmployeeToTeamAsync(int managerId, int employeeId)
+        public async Task<IEnumerable<ManagerTeam>> GetTeamByManagerIdAsync(int managerId)
         {
-            var existingAssignment = await _context.ManagerTeams
-                .FirstOrDefaultAsync(mt => mt.ManagerId == managerId && mt.EmployeeId == employeeId);
+            return await _context.ManagerTeams
+                .Include(mt => mt.Employee)
+                    .ThenInclude(e => e.Department)
+                .Include(mt => mt.Employee)
+                    .ThenInclude(e => e.Designation)
+                .Include(mt => mt.AssignedByAdmin)
+                .Where(mt => mt.ManagerId == managerId && mt.IsActive)
+                .OrderBy(mt => mt.Employee.FullName)
+                .ToListAsync();
+        }
 
-            if (existingAssignment != null)
-            {
-                existingAssignment.IsActive = true;
-                await _context.SaveChangesAsync();
-                return existingAssignment;
-            }
+        public async Task<IEnumerable<ManagerTeam>> GetManagersByEmployeeIdAsync(int employeeId)
+        {
+            return await _context.ManagerTeams
+                .Include(mt => mt.Manager)
+                    .ThenInclude(m => m.Department)
+                .Include(mt => mt.Manager)
+                    .ThenInclude(m => m.Designation)
+                .Include(mt => mt.AssignedByAdmin)
+                .Where(mt => mt.EmployeeId == employeeId && mt.IsActive)
+                .OrderBy(mt => mt.Manager.FullName)
+                .ToListAsync();
+        }
 
-            var managerTeam = new ManagerTeam
-            {
-                ManagerId = managerId,
-                EmployeeId = employeeId,
-                IsActive = true
-            };
+        public async Task<ManagerTeam?> GetManagerTeamByIdAsync(int managerTeamId)
+        {
+            return await _context.ManagerTeams
+                .Include(mt => mt.Manager)
+                .Include(mt => mt.Employee)
+                .Include(mt => mt.AssignedByAdmin)
+                .FirstOrDefaultAsync(mt => mt.ManagerTeamId == managerTeamId);
+        }
+
+        public async Task<bool> IsEmployeeAssignedToManagerAsync(int managerId, int employeeId)
+        {
+            return await _context.ManagerTeams
+                .AnyAsync(mt => mt.ManagerId == managerId && 
+                               mt.EmployeeId == employeeId && 
+                               mt.IsActive);
+        }
+
+        public async Task<ManagerTeam> CreateTeamAssignmentAsync(ManagerTeam managerTeam)
+        {
+            managerTeam.CreatedAt = DateTime.UtcNow;
+            managerTeam.UpdatedAt = DateTime.UtcNow;
+            managerTeam.AssignedDate = DateTime.UtcNow;
+            managerTeam.IsActive = true;
 
             _context.ManagerTeams.Add(managerTeam);
             await _context.SaveChangesAsync();
-            return managerTeam;
+
+            return await GetManagerTeamByIdAsync(managerTeam.ManagerTeamId) ?? managerTeam;
         }
 
-        public async Task<bool> RemoveEmployeeFromTeamAsync(int managerId, int employeeId)
+        public async Task<ManagerTeam> UpdateTeamAssignmentAsync(ManagerTeam managerTeam)
         {
-            var managerTeam = await _context.ManagerTeams
-                .FirstOrDefaultAsync(mt => mt.ManagerId == managerId && mt.EmployeeId == employeeId && mt.IsActive);
+            managerTeam.UpdatedAt = DateTime.UtcNow;
+            _context.ManagerTeams.Update(managerTeam);
+            await _context.SaveChangesAsync();
 
-            if (managerTeam == null) return false;
+            return await GetManagerTeamByIdAsync(managerTeam.ManagerTeamId) ?? managerTeam;
+        }
 
-            managerTeam.IsActive = false;
+        public async Task<bool> DeactivateTeamAssignmentAsync(int managerTeamId, string? reason)
+        {
+            var assignment = await _context.ManagerTeams.FindAsync(managerTeamId);
+            if (assignment == null) return false;
+
+            assignment.IsActive = false;
+            assignment.UnassignedDate = DateTime.UtcNow;
+            assignment.Notes = reason;
+            assignment.UpdatedAt = DateTime.UtcNow;
+
             await _context.SaveChangesAsync();
             return true;
         }
 
-        public async Task<bool> IsEmployeeInTeamAsync(int managerId, int employeeId)
+        public async Task<IEnumerable<User>> GetUnassignedEmployeesAsync()
+        {
+            var assignedEmployeeIds = await _context.ManagerTeams
+                .Where(mt => mt.IsActive)
+                .Select(mt => mt.EmployeeId)
+                .Distinct()
+                .ToListAsync();
+
+            return await _context.Users
+                .Include(u => u.Department)
+                .Include(u => u.Designation)
+                .Where(u => u.Role == Role.Employee && 
+                           u.IsActive && 
+                           !assignedEmployeeIds.Contains(u.UserId))
+                .OrderBy(u => u.FullName)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<User>> GetManagersWithTeamCountAsync()
+        {
+            return await _context.Users
+                .Include(u => u.Department)
+                .Include(u => u.Designation)
+                .Include(u => u.ManagedEmployees.Where(mt => mt.IsActive))
+                .Where(u => u.Role == Role.Manager && u.IsActive)
+                .OrderBy(u => u.FullName)
+                .ToListAsync();
+        }
+
+        public async Task<int> GetTeamSizeByManagerAsync(int managerId)
         {
             return await _context.ManagerTeams
-                .AnyAsync(mt => mt.ManagerId == managerId && mt.EmployeeId == employeeId && mt.IsActive);
+                .CountAsync(mt => mt.ManagerId == managerId && mt.IsActive);
         }
     }
 }

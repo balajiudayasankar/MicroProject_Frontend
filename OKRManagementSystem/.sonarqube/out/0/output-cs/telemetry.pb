@@ -1,0 +1,1 @@
+kRUD:\Training\Micro Project\MicroProject\OKRManagementSystem\OKRManagementSystem.csproj¢net9.0òCSharp13

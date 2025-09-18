@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("OKRManagementSystem")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a55112c4bb04b5b2fc4573e48390d3852131b0e6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b605697679bd3bd4aaacb0470f1234d84cd180f7")]
 [assembly: System.Reflection.AssemblyProductAttribute("OKRManagementSystem")]
 [assembly: System.Reflection.AssemblyTitleAttribute("OKRManagementSystem")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

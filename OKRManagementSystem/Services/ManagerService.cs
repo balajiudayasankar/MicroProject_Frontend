@@ -12,7 +12,7 @@ namespace OKRManagementSystem.Services
         private readonly IProgressUpdateRepository _progressUpdateRepository;
         private readonly INotificationService _notificationService;
         private readonly IManagerTeamRepository _managerTeamRepository;
-        private readonly IUserRepository _userRepository; // Add this dependency
+        private readonly IUserRepository _userRepository;
 
         public ManagerService(
             IObjectiveRepository objectiveRepository,
@@ -20,40 +20,104 @@ namespace OKRManagementSystem.Services
             IProgressUpdateRepository progressUpdateRepository,
             INotificationService notificationService,
             IManagerTeamRepository managerTeamRepository,
-            IUserRepository userRepository) // Add this parameter
+            IUserRepository userRepository)
         {
             _objectiveRepository = objectiveRepository;
             _keyResultRepository = keyResultRepository;
             _progressUpdateRepository = progressUpdateRepository;
             _notificationService = notificationService;
             _managerTeamRepository = managerTeamRepository;
-            _userRepository = userRepository; // Add this assignment
+            _userRepository = userRepository;
         }
 
+        // UPDATED: Now returns only active objectives (excluding admin-approved completed ones)
         public async Task<IEnumerable<ObjectiveDTO>> GetAssignedObjectivesAsync(int managerId)
         {
-            var objectives = await _objectiveRepository.GetObjectivesByAssigneeAsync(managerId);
+            var objectives = await _objectiveRepository.GetActiveObjectivesByAssigneeAsync(managerId);
             return objectives.Select(MapToObjectiveDTO);
         }
 
-        // Team Management Methods - IMPLEMENTED
+        // NEW: Get active objectives only
+        public async Task<IEnumerable<ObjectiveDTO>> GetActiveObjectivesAsync(int managerId)
+        {
+            var objectives = await _objectiveRepository.GetActiveObjectivesByAssigneeAsync(managerId);
+            return objectives.Select(MapToObjectiveDTO);
+        }
+
+        // NEW: Submit objective completion for admin approval
+        public async Task<bool> SubmitObjectiveCompletionAsync(int objectiveId, int managerId, string completionNotes)
+        {
+            // Validation: Check if user is assigned to this objective
+            var objective = await _objectiveRepository.GetObjectiveByIdAsync(objectiveId);
+            if (objective == null)
+            {
+                throw new ArgumentException("Objective not found.");
+            }
+
+            if (objective.AssignedToId != managerId)
+            {
+                throw new UnauthorizedAccessException("You are not authorized to complete this objective.");
+            }
+
+            if (objective.IsManagerCompleted)
+            {
+                throw new InvalidOperationException("Objective completion has already been submitted.");
+            }
+
+            if (objective.IsAdminApproved)
+            {
+                throw new InvalidOperationException("Objective has already been approved and completed.");
+            }
+
+            try
+            {
+                var success = await _objectiveRepository.SubmitObjectiveCompletionAsync(objectiveId, completionNotes);
+
+                if (success)
+                {
+                    // Send notification to admin about pending approval
+                    await _notificationService.NotifyObjectiveCompletionSubmittedAsync(objectiveId, managerId);
+                }
+
+                return success;
+            }
+            catch (InvalidOperationException)
+            {
+                throw; // Re-throw validation exceptions
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"Failed to submit objective completion: {ex.Message}");
+            }
+        }
+
+        // NEW: Get completed objectives history
+        public async Task<IEnumerable<ObjectiveDTO>> GetObjectiveHistoryAsync(int managerId)
+        {
+            var completedObjectives = await _objectiveRepository.GetCompletedObjectivesHistoryAsync(managerId);
+            return completedObjectives.Select(MapToObjectiveDTO);
+        }
+
+        // EXISTING METHODS - unchanged
         public async Task<IEnumerable<UserDTO>> GetMyTeamAsync(int managerId)
         {
-            var teamMembers = await _managerTeamRepository.GetTeamMembersAsync(managerId);
-            return teamMembers.Select(user => new UserDTO
+            var teamAssignments = await _managerTeamRepository.GetTeamByManagerIdAsync(managerId);
+            return teamAssignments.Select(ta => new UserDTO
             {
-                UserId = user.UserId,
-                FullName = user.FullName,
-                Email = user.Email,
-                Role = user.Role.ToString(),
-                IsActive = user.IsActive,
-                CreatedAt = user.CreatedAt
+                UserId = ta.Employee.UserId,
+                FullName = ta.Employee.FullName,
+                Email = ta.Employee.Email,
+                Role = ta.Employee.Role.ToString(),
+                IsActive = ta.Employee.IsActive,
+                DepartmentName = ta.Employee.Department?.Name,
+                DesignationTitle = ta.Employee.Designation?.Title,
+                CreatedAt = ta.Employee.CreatedAt
             });
         }
 
         public async Task<IEnumerable<UserDTO>> GetAvailableEmployeesAsync()
         {
-            var availableEmployees = await _managerTeamRepository.GetAvailableEmployeesAsync();
+            var availableEmployees = await _managerTeamRepository.GetUnassignedEmployeesAsync();
             return availableEmployees.Select(user => new UserDTO
             {
                 UserId = user.UserId,
@@ -61,35 +125,49 @@ namespace OKRManagementSystem.Services
                 Email = user.Email,
                 Role = user.Role.ToString(),
                 IsActive = user.IsActive,
+                DepartmentName = user.Department?.Name,
+                DesignationTitle = user.Designation?.Title,
                 CreatedAt = user.CreatedAt
             });
         }
 
         public async Task<bool> AddEmployeeToTeamAsync(int managerId, int employeeId)
         {
-            // Use UserRepository instead of direct context access
             var employee = await _userRepository.GetUserByIdAsync(employeeId);
             if (employee == null || employee.Role != Role.Employee || !employee.IsActive)
             {
                 throw new ArgumentException("Invalid employee");
             }
 
-            var isAlreadyInTeam = await _managerTeamRepository.IsEmployeeInTeamAsync(managerId, employeeId);
+            var isAlreadyInTeam = await _managerTeamRepository.IsEmployeeAssignedToManagerAsync(managerId, employeeId);
             if (isAlreadyInTeam)
             {
                 throw new ArgumentException("Employee is already in your team");
             }
 
-            await _managerTeamRepository.AddEmployeeToTeamAsync(managerId, employeeId);
+            var managerTeam = new ManagerTeam
+            {
+                ManagerId = managerId,
+                EmployeeId = employeeId,
+                AssignedByAdminId = managerId,
+                Notes = "Added by manager"
+            };
+
+            await _managerTeamRepository.CreateTeamAssignmentAsync(managerTeam);
             return true;
         }
 
         public async Task<bool> RemoveEmployeeFromTeamAsync(int managerId, int employeeId)
         {
-            return await _managerTeamRepository.RemoveEmployeeFromTeamAsync(managerId, employeeId);
+            var teamAssignments = await _managerTeamRepository.GetTeamByManagerIdAsync(managerId);
+            var assignment = teamAssignments.FirstOrDefault(ta => ta.EmployeeId == employeeId && ta.IsActive);
+
+            if (assignment == null)
+                return false;
+
+            return await _managerTeamRepository.DeactivateTeamAssignmentAsync(assignment.ManagerTeamId, "Removed by manager");
         }
 
-        // Existing Key Result Methods
         public async Task<IEnumerable<KeyResultDTO>> CreateKeyResultsAsync(int objectiveId, List<CreateKeyResultDTO> createKeyResultDtos)
         {
             var results = new List<KeyResultDTO>();
@@ -101,6 +179,11 @@ namespace OKRManagementSystem.Services
                     throw new ArgumentException($"Invalid target type: {dto.TargetType}");
                 }
 
+                if (!Enum.TryParse<OKRManagementSystem.Models.Priority>(dto.Priority, true, out var priority))
+                {
+                    priority = Priority.Medium;
+                }
+
                 var keyResult = new KeyResult
                 {
                     ObjectiveId = objectiveId,
@@ -108,13 +191,12 @@ namespace OKRManagementSystem.Services
                     TargetType = targetType,
                     TargetValue = dto.TargetValue,
                     AssignedToId = dto.AssignedToId,
+                    Priority = priority,
                     Status = KRStatus.NotStarted
                 };
 
                 var created = await _keyResultRepository.CreateKeyResultAsync(keyResult);
-
                 await _notificationService.NotifyKeyResultAssignmentAsync(created.KeyResultId, created.AssignedToId);
-
                 results.Add(MapToKeyResultDTO(created));
             }
 
@@ -145,13 +227,13 @@ namespace OKRManagementSystem.Services
             return await _keyResultRepository.DeleteKeyResultAsync(id);
         }
 
-        // Progress Update Methods
         public async Task<IEnumerable<ProgressUpdateDTO>> GetPendingApprovalsAsync(int managerId)
         {
             var pendingUpdates = await _progressUpdateRepository.GetPendingApprovalsForManagerAsync(managerId);
             return pendingUpdates.Select(MapToProgressUpdateDTO);
         }
 
+        // ENHANCED: Progress approval now updates objective progress
         public async Task<ProgressUpdateDTO?> ApproveProgressUpdateAsync(int progressUpdateId, int managerId, string? comments = null)
         {
             var progressUpdate = await _progressUpdateRepository.GetProgressUpdateByIdAsync(progressUpdateId);
@@ -160,12 +242,10 @@ namespace OKRManagementSystem.Services
             var keyResult = await _keyResultRepository.GetKeyResultByIdAsync(progressUpdate.KeyResultId);
             if (keyResult == null) return null;
 
-            // Calculate total approved progress for this key result
             var allUpdatesForKR = await _progressUpdateRepository.GetProgressUpdatesByKeyResultAsync(progressUpdate.KeyResultId);
             var approvedUpdates = allUpdatesForKR.Where(pu => pu.Status == UpdateStatus.Approved);
             var totalApprovedValue = approvedUpdates.Sum(pu => pu.CurrentValue);
 
-            // Check if approving this update would exceed target
             var newTotalValue = totalApprovedValue + progressUpdate.CurrentValue;
             if (newTotalValue > keyResult.TargetValue)
             {
@@ -180,7 +260,6 @@ namespace OKRManagementSystem.Services
                 progressUpdate.Comments = comments;
             }
 
-            // Update key result with the new cumulative value
             keyResult.CurrentValue = newTotalValue;
 
             if (keyResult.CurrentValue >= keyResult.TargetValue)
@@ -194,7 +273,6 @@ namespace OKRManagementSystem.Services
 
             await _keyResultRepository.UpdateKeyResultAsync(keyResult);
             var updated = await _progressUpdateRepository.UpdateProgressUpdateAsync(progressUpdate);
-
             await _notificationService.NotifyProgressUpdateApprovalAsync(progressUpdateId, progressUpdate.UpdatedById, true);
 
             return MapToProgressUpdateDTO(updated);
@@ -214,7 +292,6 @@ namespace OKRManagementSystem.Services
             }
 
             var updated = await _progressUpdateRepository.UpdateProgressUpdateAsync(progressUpdate);
-
             await _notificationService.NotifyProgressUpdateApprovalAsync(progressUpdateId, progressUpdate.UpdatedById, false);
 
             return MapToProgressUpdateDTO(updated);
@@ -234,7 +311,7 @@ namespace OKRManagementSystem.Services
 
         public async Task<IEnumerable<KeyResultDTO>> GetTeamKeyResultsAsync(int managerId)
         {
-            var objectives = await _objectiveRepository.GetObjectivesByAssigneeAsync(managerId);
+            var objectives = await _objectiveRepository.GetActiveObjectivesByAssigneeAsync(managerId);
             var keyResults = new List<KeyResult>();
 
             foreach (var objective in objectives)
@@ -246,23 +323,36 @@ namespace OKRManagementSystem.Services
             return keyResults.Select(MapToKeyResultDTO);
         }
 
-        // Mapping Methods
+        // UPDATED: Mapping method now includes new flags
         private static ObjectiveDTO MapToObjectiveDTO(Objective objective)
         {
+            var completedCount = objective.KeyResults?.Count(kr => kr.Status == KRStatus.Completed) ?? 0;
+            var inProgressCount = objective.KeyResults?.Count(kr => kr.Status == KRStatus.InProgress) ?? 0;
+            var totalCount = objective.KeyResults?.Count() ?? 0;
+            double overallProgress = totalCount > 0 ? (double)completedCount / totalCount * 100 : 0;
+
             return new ObjectiveDTO
             {
                 ObjectiveId = objective.ObjectiveId,
                 Title = objective.Title,
                 Description = objective.Description,
+                Priority = objective.Priority.ToString(),
                 StartDate = objective.StartDate,
                 EndDate = objective.EndDate,
                 CreatedBy = objective.CreatedBy?.FullName ?? "Unknown",
                 AssignedTo = objective.AssignedTo?.FullName ?? "Unassigned",
                 Status = objective.Status.ToString(),
+                IsManagerCompleted = objective.IsManagerCompleted,
+                IsAdminApproved = objective.IsAdminApproved,
                 CreatedAt = objective.CreatedAt,
-                KeyResults = objective.KeyResults?.Select(MapToKeyResultDTO).ToList() ?? new List<KeyResultDTO>()
+                KeyResults = objective.KeyResults?.Select(MapToKeyResultDTO).ToList() ?? new(),
+                CompletedKeyResults = completedCount,
+                InProgressKeyResults = inProgressCount,
+                TotalKeyResults = totalCount,
+                OverallProgress = overallProgress
             };
         }
+
 
         private static KeyResultDTO MapToKeyResultDTO(KeyResult keyResult)
         {

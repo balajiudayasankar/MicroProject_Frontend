@@ -12,8 +12,8 @@ using OKRManagementSystem.Data;
 namespace OKRManagementSystem.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250914085837_Updated")]
-    partial class Updated
+    [Migration("20250917070434_InitialMigrations")]
+    partial class InitialMigrations
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,42 @@ namespace OKRManagementSystem.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
+
+            modelBuilder.Entity("OKRManagementSystem.Models.AdminProgress", b =>
+                {
+                    b.Property<int>("AdminProgressId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("AdminProgressId"));
+
+                    b.Property<int>("AdminId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ApprovalDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Comments")
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("ObjectiveId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("AdminProgressId");
+
+                    b.HasIndex("ObjectiveId");
+
+                    b.HasIndex("AdminId", "ObjectiveId")
+                        .IsUnique();
+
+                    b.ToTable("AdminProgresses");
+                });
 
             modelBuilder.Entity("OKRManagementSystem.Models.Comment", b =>
                 {
@@ -56,6 +92,146 @@ namespace OKRManagementSystem.Migrations
                     b.ToTable("Comments");
                 });
 
+            modelBuilder.Entity("OKRManagementSystem.Models.Department", b =>
+                {
+                    b.Property<int>("DepartmentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("DepartmentId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("DepartmentId");
+
+                    b.ToTable("Departments");
+
+                    b.HasData(
+                        new
+                        {
+                            DepartmentId = 1,
+                            CreatedAt = new DateTime(2025, 9, 17, 7, 4, 33, 692, DateTimeKind.Utc).AddTicks(7389),
+                            Description = "IT Department",
+                            IsActive = true,
+                            Name = "Information Technology"
+                        },
+                        new
+                        {
+                            DepartmentId = 2,
+                            CreatedAt = new DateTime(2025, 9, 17, 7, 4, 33, 692, DateTimeKind.Utc).AddTicks(7524),
+                            Description = "HR Department",
+                            IsActive = true,
+                            Name = "Human Resources"
+                        },
+                        new
+                        {
+                            DepartmentId = 3,
+                            CreatedAt = new DateTime(2025, 9, 17, 7, 4, 33, 692, DateTimeKind.Utc).AddTicks(7526),
+                            Description = "Finance Department",
+                            IsActive = true,
+                            Name = "Finance"
+                        },
+                        new
+                        {
+                            DepartmentId = 4,
+                            CreatedAt = new DateTime(2025, 9, 17, 7, 4, 33, 692, DateTimeKind.Utc).AddTicks(7527),
+                            Description = "Marketing Department",
+                            IsActive = true,
+                            Name = "Marketing"
+                        });
+                });
+
+            modelBuilder.Entity("OKRManagementSystem.Models.Designation", b =>
+                {
+                    b.Property<int>("DesignationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("DesignationId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("DesignationId");
+
+                    b.ToTable("Designations");
+
+                    b.HasData(
+                        new
+                        {
+                            DesignationId = 1,
+                            CreatedAt = new DateTime(2025, 9, 17, 7, 4, 33, 693, DateTimeKind.Utc).AddTicks(2682),
+                            Description = "Software Development",
+                            IsActive = true,
+                            Title = "Software Engineer"
+                        },
+                        new
+                        {
+                            DesignationId = 2,
+                            CreatedAt = new DateTime(2025, 9, 17, 7, 4, 33, 693, DateTimeKind.Utc).AddTicks(2812),
+                            Description = "Senior Software Development",
+                            IsActive = true,
+                            Title = "Senior Software Engineer"
+                        },
+                        new
+                        {
+                            DesignationId = 3,
+                            CreatedAt = new DateTime(2025, 9, 17, 7, 4, 33, 693, DateTimeKind.Utc).AddTicks(2814),
+                            Description = "Team Leadership",
+                            IsActive = true,
+                            Title = "Team Lead"
+                        },
+                        new
+                        {
+                            DesignationId = 4,
+                            CreatedAt = new DateTime(2025, 9, 17, 7, 4, 33, 693, DateTimeKind.Utc).AddTicks(2815),
+                            Description = "Project Management",
+                            IsActive = true,
+                            Title = "Project Manager"
+                        },
+                        new
+                        {
+                            DesignationId = 5,
+                            CreatedAt = new DateTime(2025, 9, 17, 7, 4, 33, 693, DateTimeKind.Utc).AddTicks(2817),
+                            Description = "Human Resources",
+                            IsActive = true,
+                            Title = "HR Executive"
+                        },
+                        new
+                        {
+                            DesignationId = 6,
+                            CreatedAt = new DateTime(2025, 9, 17, 7, 4, 33, 693, DateTimeKind.Utc).AddTicks(2819),
+                            Description = "Finance Management",
+                            IsActive = true,
+                            Title = "Finance Manager"
+                        });
+                });
+
             modelBuilder.Entity("OKRManagementSystem.Models.KeyResult", b =>
                 {
                     b.Property<int>("KeyResultId")
@@ -75,6 +251,9 @@ namespace OKRManagementSystem.Migrations
                         .HasColumnType("double");
 
                     b.Property<int>("ObjectiveId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Priority")
                         .HasColumnType("int");
 
                     b.Property<int>("Status")
@@ -112,6 +291,12 @@ namespace OKRManagementSystem.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("ManagerTeamId"));
 
+                    b.Property<int>("AssignedByAdminId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AssignedDate")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
@@ -124,12 +309,24 @@ namespace OKRManagementSystem.Migrations
                     b.Property<int>("ManagerId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Notes")
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime?>("UnassignedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
                     b.HasKey("ManagerTeamId");
+
+                    b.HasIndex("AssignedByAdminId");
 
                     b.HasIndex("EmployeeId");
 
-                    b.HasIndex("ManagerId", "EmployeeId")
-                        .IsUnique();
+                    b.HasIndex("ManagerId", "EmployeeId", "IsActive")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ManagerTeam_Unique_Active_Assignment");
 
                     b.ToTable("ManagerTeams");
                 });
@@ -191,6 +388,15 @@ namespace OKRManagementSystem.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<bool>("IsAdminApproved")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsManagerCompleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime(6)");
 
@@ -212,6 +418,40 @@ namespace OKRManagementSystem.Migrations
                     b.HasIndex("CreatedById");
 
                     b.ToTable("Objectives");
+                });
+
+            modelBuilder.Entity("OKRManagementSystem.Models.OtpVerification", b =>
+                {
+                    b.Property<int>("OtpId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("OtpId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsUsed")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("OtpCode")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("varchar(6)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("OtpId");
+
+                    b.ToTable("OtpVerifications");
                 });
 
             modelBuilder.Entity("OKRManagementSystem.Models.ProgressUpdate", b =>
@@ -271,9 +511,14 @@ namespace OKRManagementSystem.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DesignationId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
                     b.Property<string>("FullName")
@@ -282,6 +527,9 @@ namespace OKRManagementSystem.Migrations
                         .HasColumnType("varchar(100)");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsTemporaryPassword")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("PasswordHash")
@@ -296,10 +544,33 @@ namespace OKRManagementSystem.Migrations
 
                     b.HasKey("UserId");
 
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("DesignationId");
+
                     b.HasIndex("Email")
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("OKRManagementSystem.Models.AdminProgress", b =>
+                {
+                    b.HasOne("OKRManagementSystem.Models.User", "Admin")
+                        .WithMany()
+                        .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OKRManagementSystem.Models.Objective", "Objective")
+                        .WithMany()
+                        .HasForeignKey("ObjectiveId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Admin");
+
+                    b.Navigation("Objective");
                 });
 
             modelBuilder.Entity("OKRManagementSystem.Models.Comment", b =>
@@ -342,17 +613,25 @@ namespace OKRManagementSystem.Migrations
 
             modelBuilder.Entity("OKRManagementSystem.Models.ManagerTeam", b =>
                 {
+                    b.HasOne("OKRManagementSystem.Models.User", "AssignedByAdmin")
+                        .WithMany("TeamAssignmentsCreated")
+                        .HasForeignKey("AssignedByAdminId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("OKRManagementSystem.Models.User", "Employee")
-                        .WithMany()
+                        .WithMany("ManagerAssignments")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("OKRManagementSystem.Models.User", "Manager")
-                        .WithMany()
+                        .WithMany("ManagedEmployees")
                         .HasForeignKey("ManagerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("AssignedByAdmin");
 
                     b.Navigation("Employee");
 
@@ -415,6 +694,33 @@ namespace OKRManagementSystem.Migrations
                     b.Navigation("UpdatedBy");
                 });
 
+            modelBuilder.Entity("OKRManagementSystem.Models.User", b =>
+                {
+                    b.HasOne("OKRManagementSystem.Models.Department", "Department")
+                        .WithMany("Users")
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("OKRManagementSystem.Models.Designation", "Designation")
+                        .WithMany("Users")
+                        .HasForeignKey("DesignationId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Designation");
+                });
+
+            modelBuilder.Entity("OKRManagementSystem.Models.Department", b =>
+                {
+                    b.Navigation("Users");
+                });
+
+            modelBuilder.Entity("OKRManagementSystem.Models.Designation", b =>
+                {
+                    b.Navigation("Users");
+                });
+
             modelBuilder.Entity("OKRManagementSystem.Models.KeyResult", b =>
                 {
                     b.Navigation("Comments");
@@ -437,9 +743,15 @@ namespace OKRManagementSystem.Migrations
 
                     b.Navigation("CreatedObjectives");
 
+                    b.Navigation("ManagedEmployees");
+
+                    b.Navigation("ManagerAssignments");
+
                     b.Navigation("Notifications");
 
                     b.Navigation("ProgressUpdates");
+
+                    b.Navigation("TeamAssignmentsCreated");
                 });
 #pragma warning restore 612, 618
         }

@@ -7,6 +7,9 @@ namespace OKRManagementSystem.DTOs
         public string Email { get; set; } = string.Empty;
         public string Role { get; set; } = string.Empty;
         public bool IsActive { get; set; }
+        public bool IsTemporaryPassword { get; set; }
+        public string? DepartmentName { get; set; }
+        public string? DesignationTitle { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 
@@ -16,6 +19,8 @@ namespace OKRManagementSystem.DTOs
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
         public string Role { get; set; } = string.Empty;
+        public int? DepartmentId { get; set; }
+        public int? DesignationId { get; set; }
     }
 
     public class UpdateUserDTO

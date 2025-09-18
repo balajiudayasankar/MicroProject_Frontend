@@ -4,6 +4,7 @@ namespace OKRManagementSystem.Services.Interfaces
 {
     public interface IManagerService
     {
+        // Existing methods - unchanged
         Task<IEnumerable<ObjectiveDTO>> GetAssignedObjectivesAsync(int managerId);
         Task<IEnumerable<KeyResultDTO>> CreateKeyResultsAsync(int objectiveId, List<CreateKeyResultDTO> createKeyResultDtos);
         Task<KeyResultDTO?> UpdateKeyResultAsync(int id, UpdateKeyResultDTO updateKeyResultDto);
@@ -17,5 +18,10 @@ namespace OKRManagementSystem.Services.Interfaces
         Task<IEnumerable<UserDTO>> GetAvailableEmployeesAsync();
         Task<bool> AddEmployeeToTeamAsync(int managerId, int employeeId);
         Task<bool> RemoveEmployeeFromTeamAsync(int managerId, int employeeId);
+
+        // NEW: Methods for objective completion and history
+        Task<bool> SubmitObjectiveCompletionAsync(int objectiveId, int managerId, string completionNotes);
+        Task<IEnumerable<ObjectiveDTO>> GetObjectiveHistoryAsync(int managerId);
+        Task<IEnumerable<ObjectiveDTO>> GetActiveObjectivesAsync(int managerId);
     }
 }

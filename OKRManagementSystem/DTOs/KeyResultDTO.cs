@@ -20,6 +20,7 @@ namespace OKRManagementSystem.DTOs
         public string Title { get; set; } = string.Empty;
         public string TargetType { get; set; } = string.Empty;
         public double TargetValue { get; set; }
+        public string Priority { get; set; } = "Medium";
         public int AssignedToId { get; set; }
     }
 

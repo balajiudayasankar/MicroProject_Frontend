@@ -55,6 +55,7 @@ builder.Services.AddScoped<IKeyResultRepository, KeyResultRepository>();
 builder.Services.AddScoped<IProgressUpdateRepository, ProgressUpdateRepository>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IManagerTeamRepository, ManagerTeamRepository>();
+builder.Services.AddScoped<IAdminProgressRepository, AdminProgressRepository>();
 
 // Register Services
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -62,7 +63,17 @@ builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IManagerService, ManagerService>();
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IOtpService, OtpService>();
+// Team Management Services
+builder.Services.AddScoped<ITeamManagementService, TeamManagementService>();
+builder.Services.AddScoped<IManagerTeamRepository, ManagerTeamRepository>();
 
+//Hash Passsword Check
+string hashedPassword = BCrypt.Net.BCrypt.HashPassword("123456789");
+
+Console.WriteLine("\n🔐 Hashed Password:");
+Console.WriteLine(hashedPassword);
 // Configure CORS
 builder.Services.AddCors(options =>
 {
@@ -133,6 +144,8 @@ app.UseAuthorization();
 app.UseMiddleware<AuthenticationMiddleware>();
 
 app.MapControllers();
+
+app.Services.CreateScope().ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();
 
 // Health check endpoint
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }));
