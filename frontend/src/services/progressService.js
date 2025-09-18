@@ -9,13 +9,14 @@ const progressService = {
   approveProgressUpdate: async (id, comments) => {
   try {
     console.log('Approving progress update:', id, comments);
-    const response = await api.post(`/manager/progress-updates/${id}/approve`, comments);
+    // Wrap comments inside an object as { comments: comments }
+    const response = await api.post(`/manager/progress-updates/${id}/approve`, { comments });
     console.log('Approval response:', response.data);
     return response.data;
   } catch (error) {
     console.error('Approval error:', error);
     console.error('Error response:', error.response?.data);
-    
+
     // Re-throw with better error message
     if (error.response?.data?.message) {
       throw new Error(error.response.data.message);
@@ -24,7 +25,22 @@ const progressService = {
   }
 },
 
-  rejectProgressUpdate: (id, comments) => api.post(`/manager/progress-updates/${id}/reject`, comments).then(res => res.data),
+
+  rejectProgressUpdate: async (id, comments) => {
+  if (!comments || comments.trim() === '') {
+    throw new Error('Rejection comments are required');
+  }
+  try {
+    const response = await api.post(`/manager/progress-updates/${id}/reject`, { comments });
+    return response.data;
+  } catch (error) {
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
+    }
+    throw error;
+  }
+},
+
   getTeamKeyResults: () => api.get('/manager/team/keyresults').then(res => res.data),
 
   // Employee endpoints with better error handling
@@ -41,6 +57,20 @@ const progressService = {
       throw error;
     }
   },
+  rejectProgressUpdate: async (id, comments) => {
+  if (!comments || comments.trim() === '') {
+    throw new Error('Rejection comments are required');
+  }
+  try {
+    const response = await api.post(`/manager/progress-updates/${id}/reject`, { comments });
+    return response.data;
+  } catch (error) {
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
+    }
+    throw error;
+  }
+},
   
   submitProgressUpdate: async (data) => {
     try {
@@ -67,6 +97,7 @@ const progressService = {
       throw error;
     }
   },
+  
 };
 
 export default progressService;

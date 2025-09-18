@@ -4,8 +4,29 @@ import progressService from '../../services/progressService';
 import managerService from '../../services/managerService';
 import { Card, Button, Modal, Form, Spinner, Accordion, Badge, Row, Col, ProgressBar, Alert } from 'react-bootstrap';
 import { Plus, Bullseye, CheckCircle, Clock, XCircle, ArrowClockwise } from 'react-bootstrap-icons';
+import { Line, Bar } from 'react-chartjs-2';
 import { toast } from 'react-toastify';
 import { formatDate } from '../../utils/formatters';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  BarElement,
+  Tooltip,
+  Legend,
+} from 'chart.js';
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  BarElement,
+  Tooltip,
+  Legend
+);
 
 const TeamObjective = () => {
   const [objectives, setObjectives] = useState([]);
@@ -99,6 +120,39 @@ const TeamObjective = () => {
     return 'danger';
   };
 
+  // --- Chart Data for All Objectives ---
+  const objectivesChartData = {
+    labels: objectives.map(o => o.title),
+    datasets: [
+      {
+        label: 'Overall Progress (%)',
+        data: objectives.map(o => {
+          const completedKRs = o.keyResults?.filter(kr => kr.status === 'Completed').length || 0;
+          const totalKRs = o.keyResults?.length || 0;
+          return totalKRs > 0 ? Math.round((completedKRs / totalKRs) * 100) : 0;
+        }),
+        borderColor: 'rgb(54,162,235)',
+        backgroundColor: 'rgba(54,162,235,0.2)',
+        tension: 0.3,
+        pointRadius: 6,
+        pointHoverRadius: 10,
+        fill: false,
+      },
+    ],
+  };
+
+  const objectivesChartOptions = {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      title: { display: true, text: 'Objectives Completion Progress' },
+    },
+    scales: {
+      y: { min: 0, max: 100, title: { display: true, text: 'Progress %' } },
+      x: { title: { display: true, text: 'Objectives' } },
+    },
+  };
+
   if (loading) {
     return (
       <div className="text-center py-5">
@@ -117,6 +171,13 @@ const TeamObjective = () => {
           Refresh
         </Button>
       </div>
+
+      {/* Visualization - Line Chart for All Objectives */}
+      {objectives.length > 0 && (
+        <div style={{height:250, marginBottom:'1.5rem'}}>
+          <Line data={objectivesChartData} options={objectivesChartOptions} />
+        </div>
+      )}
 
       {/* Show team message if no team members */}
       {myTeam.length === 0 && (
@@ -138,6 +199,32 @@ const TeamObjective = () => {
             const totalKRs = objective.keyResults?.length || 0;
             const overallProgress = totalKRs > 0 ? (completedKRs / totalKRs) * 100 : 0;
 
+            // --- Per-objective Chart Data for Assigned Key Results ---
+            const krChartData = {
+              labels: objective.keyResults?.map(kr => kr.title),
+              datasets: [
+                {
+                  label: 'Progress (%)',
+                  data: objective.keyResults?.map(kr => kr.targetValue > 0 ? Math.round((kr.currentValue / kr.targetValue) * 100) : 0),
+                  backgroundColor: objective.keyResults?.map(kr =>
+                    kr.status === 'Completed' ? 'rgba(40,167,69,0.7)' : 'rgba(255,193,7,0.7)'
+                  ),
+                  borderRadius: 4,
+                },
+              ],
+            };
+
+            const krChartOptions = {
+              plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'Key Results Progress for Objective' },
+              },
+              scales: {
+                y: { min: 0, max: 100, title: { display: true, text: 'Progress %' } },
+                x: { title: { display: true, text: 'Key Results' } },
+              },
+            };
+
             return (
               <Accordion.Item eventKey={index.toString()} key={objective.objectiveId}>
                 <Accordion.Header>
@@ -155,10 +242,16 @@ const TeamObjective = () => {
                   </div>
                 </Accordion.Header>
                 <Accordion.Body>
+                  {/* Per-objective visualization - Bar Chart for Key Results */}
+                  {objective.keyResults && objective.keyResults.length > 0 && (
+                    <div style={{height:180, marginBottom:'1rem'}}>
+                      <Bar data={krChartData} options={krChartOptions} />
+                    </div>
+                  )}
+
                   <Row>
                     <Col md={8}>
                       <p>{objective.description}</p>
-                      
                       {totalKRs > 0 && (
                         <div className="mb-3">
                           <div className="d-flex justify-content-between mb-1">
@@ -172,7 +265,6 @@ const TeamObjective = () => {
                           />
                         </div>
                       )}
-
                       <div className="d-flex gap-2 mb-3">
                         <Button 
                           variant="primary" 
@@ -203,11 +295,9 @@ const TeamObjective = () => {
                                     {kr.status === 'InProgress' && <Clock className="text-warning" />}
                                     {kr.status === 'NotStarted' && <XCircle className="text-secondary" />}
                                   </div>
-                                  
                                   <p className="small text-muted mb-2">
                                     Assigned to: <strong>{kr.assignedTo}</strong>
                                   </p>
-                                  
                                   <div className="mb-2">
                                     <div className="d-flex justify-content-between small">
                                       <span>Progress</span>
@@ -220,7 +310,6 @@ const TeamObjective = () => {
                                       className="mt-1"
                                     />
                                   </div>
-                                  
                                   <Badge bg={kr.status === 'Completed' ? 'success' : kr.status === 'InProgress' ? 'warning' : 'secondary'} className="small">
                                     {kr.status}
                                   </Badge>
@@ -257,7 +346,6 @@ const TeamObjective = () => {
                       </Button>
                     )}
                   </div>
-
                   <Form.Group className="mb-3">
                     <Form.Label>Title</Form.Label>
                     <Form.Control
@@ -267,7 +355,6 @@ const TeamObjective = () => {
                       required
                     />
                   </Form.Group>
-
                   <Row>
                     <Col md={6}>
                       <Form.Group className="mb-3">
@@ -294,7 +381,6 @@ const TeamObjective = () => {
                       </Form.Group>
                     </Col>
                   </Row>
-
                   <Form.Group>
                     <Form.Label>Assign to Team Member</Form.Label>
                     <Form.Select
@@ -302,7 +388,7 @@ const TeamObjective = () => {
                       onChange={(e) => updateKeyResult(index, 'assignedToId', e.target.value)}
                       required
                     >
-                      <option value="">Select a team member</option>
+                      <option value="" disabled selected>Select a team member</option>
                       {myTeam.map(member => (
                         <option key={member.userId} value={member.userId}>
                           {member.fullName} ({member.email})
@@ -313,7 +399,6 @@ const TeamObjective = () => {
                 </Card.Body>
               </Card>
             ))}
-
             <Button variant="outline-primary" onClick={addKeyResult} className="mb-3">
               <Plus className="me-2" />
               Add Another Key Result

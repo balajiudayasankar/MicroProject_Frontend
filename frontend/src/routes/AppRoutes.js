@@ -20,7 +20,7 @@ const AppRoutes = () => {
 
   const getDefaultRedirect = () => {
     if (!isAuthenticated || !user) return '/login';
-    
+
     switch (user.role) {
       case 'Admin':
         return '/admin';
@@ -35,8 +35,18 @@ const AppRoutes = () => {
 
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      
+      {/* Redirect authenticated users away from login page */}
+      <Route
+        path="/login"
+        element={
+          isAuthenticated && user ? (
+            <Navigate to={getDefaultRedirect()} replace />
+          ) : (
+            <LoginPage />
+          )
+        }
+      />
+
       <Route
         path="/admin"
         element={
@@ -45,7 +55,7 @@ const AppRoutes = () => {
           </PrivateRoute>
         }
       />
-      
+
       <Route
         path="/manager"
         element={
@@ -54,7 +64,7 @@ const AppRoutes = () => {
           </PrivateRoute>
         }
       />
-      
+
       <Route
         path="/employee"
         element={
@@ -63,7 +73,7 @@ const AppRoutes = () => {
           </PrivateRoute>
         }
       />
-      
+
       <Route path="/" element={<Navigate to={getDefaultRedirect()} replace />} />
       <Route path="*" element={<Navigate to={getDefaultRedirect()} replace />} />
     </Routes>

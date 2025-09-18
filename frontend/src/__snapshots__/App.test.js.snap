@@ -1,0 +1,586 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Snapshots for App and feature components AdminHistory snapshot 1`] = `
+<div
+  className="card"
+>
+  <div
+    className="d-flex align-items-center card-header"
+    style={
+      Object {
+        "borderBottom": "3px solid #ff6600",
+      }
+    }
+  >
+    <svg
+      className="bi bi-trophy me-2 text-warning"
+      fill="currentColor"
+      height="1em"
+      style={
+        Object {
+          "color": "#ff6600",
+        }
+      }
+      viewBox="0 0 16 16"
+      width="1em"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M2.5.5A.5.5 0 0 1 3 0h10a.5.5 0 0 1 .5.5q0 .807-.034 1.536a3 3 0 1 1-1.133 5.89c-.79 1.865-1.878 2.777-2.833 3.011v2.173l1.425.356c.194.048.377.135.537.255L13.3 15.1a.5.5 0 0 1-.3.9H3a.5.5 0 0 1-.3-.9l1.838-1.379c.16-.12.343-.207.537-.255L6.5 13.11v-2.173c-.955-.234-2.043-1.146-2.833-3.012a3 3 0 1 1-1.132-5.89A33 33 0 0 1 2.5.5m.099 2.54a2 2 0 0 0 .72 3.935c-.333-1.05-.588-2.346-.72-3.935m10.083 3.935a2 2 0 0 0 .72-3.935c-.133 1.59-.388 2.885-.72 3.935M3.504 1q.01.775.056 1.469c.13 2.028.457 3.546.87 4.667C5.294 9.48 6.484 10 7 10a.5.5 0 0 1 .5.5v2.61a1 1 0 0 1-.757.97l-1.426.356a.5.5 0 0 0-.179.085L4.5 15h7l-.638-.479a.5.5 0 0 0-.18-.085l-1.425-.356a1 1 0 0 1-.757-.97V10.5A.5.5 0 0 1 9 10c.516 0 1.706-.52 2.57-2.864.413-1.12.74-2.64.87-4.667q.045-.694.056-1.469z"
+      />
+    </svg>
+    <h4
+      className="mb-0"
+      style={
+        Object {
+          "color": "#e65c00",
+        }
+      }
+    >
+      Completed Tasks History
+    </h4>
+    <form
+      className="ms-auto"
+      style={
+        Object {
+          "maxWidth": 300,
+        }
+      }
+    >
+      <div
+        className="input-group"
+      >
+        <span
+          className="input-group-text"
+          style={
+            Object {
+              "backgroundColor": "#ff6600",
+              "borderColor": "#ff6600",
+              "color": "#fff",
+            }
+          }
+        >
+          <svg
+            className="bi bi-search"
+            fill="currentColor"
+            height="1em"
+            viewBox="0 0 16 16"
+            width="1em"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"
+            />
+          </svg>
+        </span>
+        <input
+          aria-label="Search history by Title or Completed By"
+          className="form-control"
+          onChange={[Function]}
+          placeholder="Search by Title or Completed By"
+          style={
+            Object {
+              "borderColor": "#ff6600",
+            }
+          }
+          type="search"
+          value=""
+        />
+      </div>
+    </form>
+  </div>
+  <div
+    className="card-body"
+  >
+    <div
+      className="text-center py-5"
+      style={
+        Object {
+          "color": "#ff6600",
+        }
+      }
+    >
+      <div
+        className="spinner-border"
+      />
+      <p
+        className="mt-2"
+      >
+        Loading history...
+      </p>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Snapshots for App and feature components AdminProgressTracking snapshot 1`] = `
+<div
+  className="text-center py-5"
+  style={
+    Object {
+      "color": "#ff6600",
+    }
+  }
+>
+  <div
+    className="spinner-border"
+  />
+  <div>
+    Loading objectives...
+  </div>
+</div>
+`;
+
+exports[`Snapshots for App and feature components App snapshot 1`] = `
+Array [
+  <div
+    className="vh-100 d-flex justify-content-center align-items-center"
+  >
+    <div
+      className="spinner-border text-primary"
+      role="status"
+    />
+  </div>,
+  <div
+    className="Toastify"
+  />,
+]
+`;
+
+exports[`Snapshots for App and feature components ObjectiveApprovalPanel snapshot 1`] = `
+<div
+  className="text-center py-5"
+  style={
+    Object {
+      "color": "#ff6600",
+    }
+  }
+>
+  <div
+    className="spinner-border"
+  />
+  <p
+    className="mt-2"
+  >
+    Loading pending completions...
+  </p>
+</div>
+`;
+
+exports[`Snapshots for App and feature components ObjectiveCompletion snapshot 1`] = `
+<div
+  className="text-center py-5"
+>
+  <div
+    className="spinner-border"
+  />
+  <div
+    className="mt-2"
+  >
+    Loading objectives...
+  </div>
+</div>
+`;
+
+exports[`Snapshots for App and feature components ObjectiveHistory snapshot 1`] = `
+<div
+  className="text-center py-5"
+>
+  <svg
+    className="bi bi-bullseye mb-3 text-warning"
+    fill="currentColor"
+    height={56}
+    viewBox="0 0 16 16"
+    width={56}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"
+    />
+    <path
+      d="M8 13A5 5 0 1 1 8 3a5 5 0 0 1 0 10m0 1A6 6 0 1 0 8 2a6 6 0 0 0 0 12"
+    />
+    <path
+      d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8"
+    />
+    <path
+      d="M9.5 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"
+    />
+  </svg>
+  <h3>
+    Objective History Feature is On Hold
+  </h3>
+  <div
+    className="fade mt-3 mx-auto alert alert-warning show"
+    role="alert"
+    style={
+      Object {
+        "maxWidth": 500,
+      }
+    }
+  >
+    Please check back later!
+  </div>
+</div>
+`;
+
+exports[`Snapshots for App and feature components ObjectiveManagement snapshot 1`] = `
+Array [
+  <div
+    className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"
+  >
+    <h4
+      style={
+        Object {
+          "color": "#e65c00",
+          "fontWeight": "700",
+        }
+      }
+    >
+      Objectives
+    </h4>
+    <div
+      className="input-group"
+      style={
+        Object {
+          "maxWidth": 300,
+        }
+      }
+    >
+      <span
+        className="input-group-text"
+        id="search-icon"
+        style={
+          Object {
+            "backgroundColor": "#ff6600",
+            "borderColor": "#ff6600",
+            "color": "white",
+          }
+        }
+      >
+        <svg
+          className="bi bi-search"
+          fill="currentColor"
+          height="1em"
+          viewBox="0 0 16 16"
+          width="1em"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"
+          />
+        </svg>
+      </span>
+      <input
+        aria-describedby="search-icon"
+        aria-label="Search objectives by title"
+        className="form-control"
+        onChange={[Function]}
+        placeholder="Search by title"
+        style={
+          Object {
+            "borderColor": "#ff6600",
+          }
+        }
+        type="search"
+        value=""
+      />
+    </div>
+    <button
+      className="d-flex align-items-center gap-2 btn btn-warning"
+      disabled={false}
+      onClick={[Function]}
+      type="button"
+    >
+      <svg
+        className="bi bi-plus-circle"
+        fill="currentColor"
+        height="1em"
+        viewBox="0 0 16 16"
+        width="1em"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"
+        />
+        <path
+          d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"
+        />
+      </svg>
+      Add Objective
+    </button>
+  </div>,
+  <div
+    className="text-center py-4"
+    style={
+      Object {
+        "color": "#ff6600",
+      }
+    }
+  >
+    <div
+      className="spinner-border"
+    />
+  </div>,
+]
+`;
+
+exports[`Snapshots for App and feature components ProgressApprovalDashboard snapshot 1`] = `
+<div
+  className="text-center py-5 my-5"
+  style={
+    Object {
+      "color": "#ff6600",
+    }
+  }
+>
+  <svg
+    className="bi bi-exclamation-triangle mb-3"
+    fill="currentColor"
+    height={56}
+    viewBox="0 0 16 16"
+    width={56}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06.1.1 0 0 1-.066.017H1.146a.1.1 0 0 1-.066-.017.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L7.884 2.073a.15.15 0 0 1 .054-.057m1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z"
+    />
+    <path
+      d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"
+    />
+  </svg>
+  <h2
+    style={
+      Object {
+        "color": "#e65c00",
+        "fontWeight": "700",
+      }
+    }
+  >
+    Feature Temporarily On Hold
+  </h2>
+  <div
+    className="fade mt-4 mx-auto alert alert-warning show"
+    role="alert"
+    style={
+      Object {
+        "backgroundColor": "#fff4e6",
+        "borderColor": "#ff6600",
+        "color": "#663c00",
+        "maxWidth": 500,
+      }
+    }
+  >
+    The Progress Approval feature is currently in development and temporarily unavailable. Please check back later.
+  </div>
+</div>
+`;
+
+exports[`Snapshots for App and feature components ProgressUpdate snapshot 1`] = `
+<div
+  className="text-center py-5"
+>
+  <div
+    className="spinner-border"
+  />
+  <p
+    className="mt-2"
+  >
+    Loading...
+  </p>
+</div>
+`;
+
+exports[`Snapshots for App and feature components TeamManagement snapshot 1`] = `
+<div
+  className="p-4 container-fluid"
+>
+  <div
+    className="text-center py-5"
+    style={
+      Object {
+        "color": "#ff6600",
+      }
+    }
+  >
+    <div
+      className="spinner-border text-warning"
+    />
+    <p
+      className="mt-3"
+    >
+      Loading team management...
+    </p>
+  </div>
+</div>
+`;
+
+exports[`Snapshots for App and feature components TeamObjective snapshot 1`] = `
+<div
+  className="text-center py-5"
+>
+  <div
+    className="spinner-border"
+  />
+  <p
+    className="mt-2"
+  >
+    Loading objectives...
+  </p>
+</div>
+`;
+
+exports[`Snapshots for App and feature components UserManagement snapshot 1`] = `
+Array [
+  <div
+    className="mb-3 d-flex flex-wrap justify-content-between gap-3 align-items-center"
+  >
+    <h4
+      style={
+        Object {
+          "color": "#e65c00",
+          "fontWeight": "700",
+        }
+      }
+    >
+      User Management
+    </h4>
+    <div
+      className="input-group"
+      style={
+        Object {
+          "maxWidth": 300,
+        }
+      }
+    >
+      <span
+        className="input-group-text"
+        style={
+          Object {
+            "backgroundColor": "#ff6600",
+            "borderColor": "#ff6600",
+            "color": "#fff",
+          }
+        }
+      >
+        <svg
+          className="bi bi-search"
+          fill="currentColor"
+          height="1em"
+          viewBox="0 0 16 16"
+          width="1em"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"
+          />
+        </svg>
+      </span>
+      <input
+        aria-label="Search users by name"
+        className="form-control"
+        onChange={[Function]}
+        placeholder="Search by user name"
+        style={
+          Object {
+            "borderColor": "#ff6600",
+          }
+        }
+        value=""
+      />
+    </div>
+    <select
+      aria-label="Filter by Role"
+      className="form-select"
+      onChange={[Function]}
+      style={
+        Object {
+          "borderColor": "#ff6600",
+          "color": "#6c757d",
+          "maxWidth": 180,
+        }
+      }
+      value=""
+    >
+      <option
+        value=""
+      >
+        Filter by Role
+      </option>
+    </select>
+    <select
+      aria-label="Filter by Department"
+      className="form-select"
+      onChange={[Function]}
+      style={
+        Object {
+          "borderColor": "#ff6600",
+          "color": "#6c757d",
+          "maxWidth": 180,
+        }
+      }
+      value=""
+    >
+      <option
+        value=""
+      >
+        Filter by Department
+      </option>
+    </select>
+    <select
+      aria-label="Filter by Designation"
+      className="form-select"
+      onChange={[Function]}
+      style={
+        Object {
+          "borderColor": "#ff6600",
+          "color": "#6c757d",
+          "maxWidth": 180,
+        }
+      }
+      value=""
+    >
+      <option
+        value=""
+      >
+        Filter by Designation
+      </option>
+    </select>
+    <button
+      className="d-flex align-items-center gap-2 btn btn-warning"
+      disabled={false}
+      onClick={[Function]}
+      type="button"
+    >
+      <svg
+        className="bi bi-plus-circle"
+        fill="currentColor"
+        height="1em"
+        viewBox="0 0 16 16"
+        width="1em"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"
+        />
+        <path
+          d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"
+        />
+      </svg>
+      Add User
+    </button>
+  </div>,
+  <div
+    className="text-center py-4"
+    style={
+      Object {
+        "color": "#ff6600",
+      }
+    }
+  >
+    <div
+      className="spinner-border"
+    />
+  </div>,
+]
+`;

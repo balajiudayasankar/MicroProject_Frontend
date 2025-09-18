@@ -1,10 +1,24 @@
+// components/Manager/ManagerDashboard.js
 import React, { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import TeamObjective from './TeamObjective';
 import ApprovalPage from './ApprovalPage';
-import TeamManagement from './TeamManagement'; // New component
+import TeamManagement from './TeamManagement';
+import ObjectiveCompletion from './ObjectiveCompletion'; // NEW
+import ObjectiveHistory from './ObjectiveHistory'; // NEW
+import TeamOverview from './TeamOverview'; // NEW
 import { Nav, Button, Badge } from 'react-bootstrap';
-import { ClipboardCheck, People, CheckCircle, BoxArrowRight, PersonPlus, ArrowClockwise } from 'react-bootstrap-icons';
+import { 
+  ClipboardCheck, 
+  People, 
+  CheckCircle, 
+  BoxArrowRight, 
+  PersonPlus, 
+  ArrowClockwise, 
+  Trophy, 
+  Clock,
+  BarChart // NEW
+} from 'react-bootstrap-icons';
 
 const ManagerDashboard = () => {
   const { user, logout } = useAuth();
@@ -48,12 +62,22 @@ const ManagerDashboard = () => {
             <Badge bg="warning" className="ms-2">!</Badge>
           </Nav.Link>
         </Nav.Item>
+        {/* NEW: Completion Tab */}
         <Nav.Item>
-          <Nav.Link eventKey="team" className="d-flex align-items-center">
-            <People className="me-2" />
-            Team Overview
+          <Nav.Link eventKey="completion" className="d-flex align-items-center">
+            <Trophy className="me-2" />
+            Submit Completion
           </Nav.Link>
         </Nav.Item>
+        {/* NEW: History Tab */}
+        <Nav.Item>
+          <Nav.Link eventKey="history" className="d-flex align-items-center">
+            <Clock className="me-2" />
+            Objective History
+          </Nav.Link>
+        </Nav.Item>
+        {/* UPDATED: Team Overview */}
+        
         <Nav.Item>
           <Nav.Link eventKey="manage-team" className="d-flex align-items-center">
             <PersonPlus className="me-2" />
@@ -65,12 +89,12 @@ const ManagerDashboard = () => {
       <div className="tab-content">
         {activeTab === 'objectives' && <TeamObjective key={`objectives-${refreshKey}`} />}
         {activeTab === 'approvals' && <ApprovalPage key={`approvals-${refreshKey}`} />}
-        {activeTab === 'team' && (
-          <div className="alert alert-info">
-            <h5>Team Overview</h5>
-            <p>Team performance metrics and overview coming soon...</p>
-          </div>
-        )}
+        {/* NEW: Completion Component */}
+        {activeTab === 'completion' && <ObjectiveCompletion key={`completion-${refreshKey}`} />}
+        {/* NEW: History Component */}
+        {activeTab === 'history' && <ObjectiveHistory key={`history-${refreshKey}`} />}
+        {/* UPDATED: Real Team Overview */}
+        {/* {activeTab === 'team' && <TeamOverview key={`team-${refreshKey}`} />} */}
         {activeTab === 'manage-team' && <TeamManagement key={`team-${refreshKey}`} />}
       </div>
     </div>

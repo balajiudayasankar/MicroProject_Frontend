@@ -1,4 +1,5 @@
-export const API_BASE_URL = 'http://localhost:5000/api'; // Updated to HTTP if that's what you're using
+export const API_BASE_URL_Docker = 'http://localhost:5111/api';
+export const API_BASE_URL = 'http://localhost:5000/api';
 
 export const ROLES = {
   ADMIN: 'Admin',
